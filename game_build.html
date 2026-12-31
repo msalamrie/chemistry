@@ -4,63 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>🧩 Susun Tabel Periodik - Game Kimia</title>
-<style>
-:root{
-  --bg:#0d1117; --panel:#161b22; --text:#e6edf3; --muted:#9aa6b2;
-  --border:#30363d; --accent:#58a6ff; --radius:10px; --shadow:0 4px 18px rgba(0,0,0,.25);
-  --correct:#22c55e; --wrong:#ef4444;
-}
-body{
-  font-family:system-ui,sans-serif; background:var(--bg); color:var(--text);
-  margin:0; display:flex; flex-direction:column; min-height:100vh;
-}
-header{
-  background:var(--panel); border-bottom:1px solid var(--border);
-  text-align:center; padding:14px;
-}
-header h1{margin:0;}
-main{
-  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px;
-}
-footer{text-align:center;padding:14px;color:var(--muted);border-top:1px solid var(--border);}
-.game-area{
-  display:flex; flex-direction:column; align-items:center; gap:16px;
-}
-.grid{
-  display:grid; grid-template-columns:repeat(18,40px); grid-template-rows:repeat(9,40px);
-  gap:4px; justify-content:center; background:var(--panel);
-  padding:10px; border-radius:var(--radius); border:1px solid var(--border);
-}
-.cell{
-  width:40px; height:40px; border:1px solid var(--border); border-radius:6px;
-  display:flex; align-items:center; justify-content:center; font-size:12px;
-  background:#0f1620; color:var(--muted);
-}
-.cell.correct{background:var(--correct)!important;color:#fff;}
-.cell.wrong{background:var(--wrong)!important;color:#fff;}
-.symbols{
-  display:flex; flex-wrap:wrap; gap:6px; justify-content:center;
-  max-width:640px;
-}
-.symbol{
-  background:var(--accent); color:#fff; font-weight:bold;
-  border:none; border-radius:var(--radius); padding:8px 10px;
-  cursor:grab; user-select:none;
-}
-.symbol:active{opacity:0.7;}
-.scorebox{font-size:14px;color:var(--muted);}
-button{
-  background:var(--accent); color:#fff; border:none; border-radius:var(--radius);
-  padding:8px 16px; font-weight:bold; cursor:pointer;
-}
-button:hover{transform:scale(1.05);}
-.mode-buttons{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<header>
+<body class="play">
+<script>if(localStorage.getItem('theme')==='light')document.body.classList.add('light')</script>
+<header class="site-header">
   <h1>🧩 Susun Tabel Periodik</h1>
-  <a href="games.html" style="color:#fff;text-decoration:none;background:var(--accent);padding:6px 10px;border-radius:var(--radius);">← Kembali</a>
+  <a href="games.html" class="btn-game">← Kembali</a>
 </header>
 
 <main>
@@ -70,14 +20,16 @@ button:hover{transform:scale(1.05);}
       <button onclick="startGame('full')">Mode Lengkap (118 Unsur)</button>
     </div>
     <div class="scorebox">Benar: <span id="score">0</span> | Total: <span id="total">0</span></div>
-    <div class="grid" id="grid"></div>
+    <div class="pt" id="grid"></div>
+    <p>Seret simbol ke kotaknya, atau ketuk simbol lalu ketuk kotak.</p>
     <div class="symbols" id="symbols"></div>
     <button id="restart" style="display:none;">Mulai Ulang</button>
   </div>
 </main>
 
-<footer>© 2025 Game Kimia Interaktif | Susun Tabel Periodik</footer>
+<footer class="site-footer">© 2025 Game Kimia Interaktif | Susun Tabel Periodik</footer>
 
+<script src="fx.js"></script>
 <script>
 /* === GAME LOGIC FIXED === */
 const DATA_URL = './elements.json';
@@ -96,7 +48,7 @@ const modeBtns = document.getElementById('modeButtons');
 /* === Bangun grid kosong (18x9) === */
 function buildGrid(){
   grid.innerHTML='';
-  for(let r=1;r<=9;r++){
+  for(let r=1;r<=10;r++){
     for(let c=1;c<=18;c++){
       const cell = document.createElement('div');
       cell.className='cell';
@@ -104,7 +56,8 @@ function buildGrid(){
       cell.dataset.col=c;
       // listener drop langsung
       cell.ondragover = e => e.preventDefault();
-      cell.ondrop = e => handleDrop(e, cell);
+      cell.ondrop = e => { e.preventDefault(); place(e.dataTransfer.getData('symbol'), cell); };
+      cell.onclick = () => { if(picked) place(picked.textContent, cell); };
       grid.appendChild(cell);
     }
   }
@@ -114,7 +67,7 @@ function buildGrid(){
 async function loadData(){
   const res = await fetch(DATA_URL);
   const json = await res.json();
-  ELEMENTS = json.elements.filter(e=>e.symbol && e.period && e.group);
+  ELEMENTS = json.elements.filter(e=>e.symbol && e.number <= 118);
 }
 loadData();
 
@@ -127,7 +80,7 @@ function getSubset(){
 /* === Mulai game === */
 function startGame(m){
   mode = m;
-  currentSet = getSubset();
+  currentSet = [...getSubset()];
   correctCount = 0;
   totalCount = currentSet.length;
   scoreEl.textContent = 0;
@@ -147,43 +100,34 @@ function renderSymbols(){
     div.className='symbol';
     div.textContent=e.symbol;
     div.draggable=true;
-    div.dataset.period=e.period;
-    div.dataset.group=e.group;
-    div.ondragstart = ev => {
-      ev.dataTransfer.setData('symbol', e.symbol);
-      ev.dataTransfer.setData('period', e.period);
-      ev.dataTransfer.setData('group', e.group);
+    div.ondragstart = ev => ev.dataTransfer.setData('symbol', e.symbol);
+    div.onclick = () => {
+      picked?.classList.remove('picked');
+      picked = div;
+      div.classList.add('picked');
     };
     symbolsBox.appendChild(div);
   });
 }
 
-/* === Drop handler === */
-function handleDrop(e, cell){
-  e.preventDefault();
-  const symbol = e.dataTransfer.getData('symbol');
-  const period = parseInt(e.dataTransfer.getData('period'));
-  const group = parseInt(e.dataTransfer.getData('group'));
-  const row = parseInt(cell.dataset.row);
-  const col = parseInt(cell.dataset.col);
-
-  if(row===period && col===group){
-    cell.textContent = symbol;
-    cell.classList.add('correct');
-    cell.style.pointerEvents='none';
-    correctCount++;
-    scoreEl.textContent = correctCount;
-    // hapus simbol
-    const sEl = [...symbolsBox.children].find(x=>x.textContent===symbol);
-    if(sEl) sEl.remove();
-  } else {
+/* === Tempatkan unsur === */
+let picked = null;
+function place(symbol, cell){
+  const el = currentSet.find(e => e.symbol === symbol);
+  if(!el || cell.classList.contains('correct')) return;
+  const ok = el.ypos === +cell.dataset.row && el.xpos === +cell.dataset.col;
+  fx(ok);
+  if(!ok){
     cell.classList.add('wrong');
     setTimeout(()=>cell.classList.remove('wrong'),400);
+    return;
   }
-
-  if(correctCount===totalCount){
-    setTimeout(()=>alert(`🎉 Kamu berhasil menyusun semua ${totalCount} unsur!`),200);
-  }
+  cell.textContent = symbol;
+  cell.classList.add('correct');
+  [...symbolsBox.children].find(x => x.textContent === symbol)?.remove();
+  picked = null;
+  scoreEl.textContent = ++correctCount;
+  if(correctCount === totalCount) confetti(120);
 }
 
 /* === Tombol ulang === */
