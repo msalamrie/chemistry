@@ -31,6 +31,7 @@
 
 <footer class="site-footer">© 2025 Game Kimia Interaktif | Tebak Unsur</footer>
 
+<script src="i18n.js"></script>
 <script src="fx.js"></script>
 <script>
 /* === JS === */
@@ -51,7 +52,7 @@ const modeLabel = document.getElementById('modeLabel');
 async function loadData(){
   const res = await fetch(DATA_URL);
   const json = await res.json();
-  ELEMENTS = json.elements.filter(e => e.name && e.symbol);
+  ELEMENTS = localize(json.elements.filter(e => e.name && e.symbol));
   nextQuestion();
 }
 
@@ -72,14 +73,14 @@ function nextQuestion(){
   const type = types[Math.floor(Math.random()*types.length)];
   
   if(type === 'number'){
-    qText.textContent = `Nomor atom ${current.number} adalah unsur apa?`;
-    modeLabel.textContent = 'Tipe Soal: Berdasarkan Nomor Atom';
+    qText.textContent = T(`Nomor atom ${current.number} adalah unsur apa?`, `Which element has atomic number ${current.number}?`);
+    modeLabel.textContent = T('Tipe Soal: Berdasarkan Nomor Atom','Question: Atomic Number');
   } else if(type === 'symbol'){
-    qText.textContent = `Simbol “${current.symbol}” adalah unsur apa?`;
-    modeLabel.textContent = 'Tipe Soal: Berdasarkan Simbol';
+    qText.textContent = T(`Simbol “${current.symbol}” adalah unsur apa?`, `Which element has the symbol “${current.symbol}”?`);
+    modeLabel.textContent = T('Tipe Soal: Berdasarkan Simbol','Question: Symbol');
   } else {
-    qText.textContent = `Unsur ini termasuk kategori ${current.category}. Apa namanya?`;
-    modeLabel.textContent = 'Tipe Soal: Berdasarkan Kategori';
+    qText.textContent = T(`Sebutkan satu unsur dari kategori ${C(current.category)}.`, `Name an element in the ${C(current.category)} category.`);
+    modeLabel.textContent = T('Tipe Soal: Berdasarkan Kategori','Question: Category');
   }
 }
 
@@ -88,17 +89,17 @@ function checkAnswer(){
   if(!ans) return;
   const correct = current.name.toLowerCase();
   checkBtn.disabled = true;
-  const sameCategory = modeLabel.textContent.includes('Kategori') && ELEMENTS.some(e => e.name.toLowerCase() === ans && e.category === current.category);
-  const ok = ans === correct || sameCategory;
+  const sameCategory = /Kategori|Category/.test(modeLabel.textContent) && ELEMENTS.some(e => (e.name.toLowerCase() === ans || e.en.toLowerCase() === ans) && e.category === current.category);
+  const ok = ans === correct || ans === current.en.toLowerCase() || sameCategory;
   fx(ok);
   if(ok){
     score++;
     scoreEl.textContent = score;
     result.style.color = '#22c55e';
-    result.textContent = `✅ Benar! Contoh jawaban: ${current.name} (${current.symbol})`;
+    result.textContent = `✅ ${T('Benar! Contoh jawaban','Correct! Example answer')}: ${current.name} (${current.symbol})`;
   }else{
     result.style.color = '#ef4444';
-    result.textContent = `❌ Salah. Jawaban benar: ${current.name} (${current.symbol})`;
+    result.textContent = `❌ ${T('Salah. Jawaban benar','Wrong. The answer is')}: ${current.name} (${current.symbol})`;
   }
 }
 
