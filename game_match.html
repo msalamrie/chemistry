@@ -4,103 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>🧩 Cocokkan Unsur - Game Kimia</title>
-<style>
-/* === CSS === */
-:root{
-  --bg: #0d1117;
-  --panel: #161b22;
-  --text: #e6edf3;
-  --muted: #9aa6b2;
-  --border: #30363d;
-  --accent: #58a6ff;
-  --radius: 14px;
-  --shadow: 0 6px 20px rgba(0,0,0,.25);
-}
-body{
-  font-family: system-ui, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
-header{
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
-  text-align: center;
-  padding: 16px;
-}
-header h1{margin:0}
-main{
-  flex: 1;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.board{
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
-  width: 100%;
-  max-width: 600px;
-  margin-top: 20px;
-}
-.card{
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 20px 0;
-  text-align: center;
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 18px;
-  transition: all .2s;
-}
-.card:hover{
-  background: var(--accent);
-  color: #fff;
-}
-.card.correct{
-  background: #22c55e !important;
-  color: #fff !important;
-  border-color: #22c55e;
-  cursor: default;
-}
-.card.wrong{
-  background: #ef4444 !important;
-  color: #fff !important;
-}
-.score-panel{
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: 14px;
-}
-button{
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius);
-  padding: 10px 20px;
-  font-weight: bold;
-  margin-top: 10px;
-  cursor: pointer;
-  transition: transform .1s ease;
-}
-button:hover{ transform: scale(1.05); }
-footer{
-  text-align: center;
-  padding: 14px;
-  color: var(--muted);
-  border-top: 1px solid var(--border);
-}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<header>
+<body class="play">
+<script>if(localStorage.getItem('theme')==='light')document.body.classList.add('light')</script>
+<header class="site-header">
   <h1>🧩 Cocokkan Unsur</h1>
-  <a href="games.html" style="color:#fff;text-decoration:none;background:var(--accent);padding:8px 12px;border-radius:var(--radius);">← Kembali</a>
+  <a href="games.html" class="btn-game">← Kembali</a>
 </header>
 
 <main>
@@ -114,8 +24,9 @@ footer{
   </div>
 </main>
 
-<footer>© 2025 Game Kimia Interaktif | Cocokkan Unsur</footer>
+<footer class="site-footer">© 2025 Game Kimia Interaktif | Cocokkan Unsur</footer>
 
+<script src="fx.js"></script>
 <script>
 /* === JS === */
 const DATA_URL = './elements.json';
@@ -138,6 +49,7 @@ async function loadData(){
 
 function startGame(){
   board.innerHTML = '';
+  startBtn.textContent = 'Mulai Ulang';
   selected = [];
   score = 0; wrong = 0;
   scoreEl.textContent = 0;
@@ -162,9 +74,9 @@ function startGame(){
 
 function onSelect(card){
   if(card.classList.contains('correct')) return;
-  if(selected.includes(card)) return;
+  if(selected.includes(card) || selected.length === 2) return;
   selected.push(card);
-  card.style.background = '#1e293b';
+  card.classList.add('picked');
   if(selected.length === 2){
     setTimeout(()=>checkPair(), 400);
   }
@@ -172,29 +84,30 @@ function onSelect(card){
 
 function checkPair(){
   const [a,b] = selected;
+  selected.forEach(c => c.classList.remove('picked'));
   if(!a || !b) return;
   if(a.dataset.id === b.dataset.id && a.dataset.type !== b.dataset.type){
     a.classList.add('correct');
     b.classList.add('correct');
-    score++;
+    score++; fx(true);
     scoreEl.textContent = score;
   }else{
     a.classList.add('wrong');
     b.classList.add('wrong');
-    wrong++;
+    wrong++; fx(false);
     wrongEl.textContent = wrong;
     setTimeout(()=>{
       a.classList.remove('wrong');
       b.classList.remove('wrong');
-      a.style.background = ''; b.style.background = '';
+      
     }, 600);
   }
   selected = [];
   // cek selesai
   if(document.querySelectorAll('.card.correct').length === pairs.length){
     setTimeout(()=>{
-      alert(`Selesai! 🎉\nBenar: ${score} | Salah: ${wrong}`);
-      startGame();
+      confetti(90);
+      startBtn.textContent = 'Selesai! 🎉 Main lagi';
     }, 500);
   }
 }
