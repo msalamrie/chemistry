@@ -24,6 +24,7 @@
 
 <footer class="site-footer">© 2025 Game Kimia Interaktif | Tebak Kategori</footer>
 
+<script src="i18n.js"></script>
 <script src="fx.js"></script>
 <script>
 /* === JS === */
@@ -42,7 +43,7 @@ const startBtn = document.getElementById('startBtn');
 async function loadData(){
   const res = await fetch(DATA_URL);
   const json = await res.json();
-  ELEMENTS = json.elements.filter(e => e.category && e.name && e.symbol);
+  ELEMENTS = localize(json.elements.filter(e => e.category && e.name && e.symbol));
 }
 
 function normalizeCategory(cat){
@@ -72,7 +73,7 @@ function nextQuestion(){
   current = randomElement();
   total++;
   totalEl.textContent = total;
-  qEl.textContent = `Unsur “${current.name}” (${current.symbol}) termasuk kategori apa?`;
+  qEl.textContent = T(`Unsur “${current.name}” (${current.symbol}) termasuk kategori apa?`, `Which category does “${current.name}” (${current.symbol}) belong to?`);
 
   const correct = normalizeCategory(current.category);
   const allCats = getCategories();
@@ -85,15 +86,16 @@ function nextQuestion(){
   opts.forEach(o=>{
     const div = document.createElement('div');
     div.className = 'option';
-    div.textContent = o;
+    div.textContent = C(o);
+    div.dataset.value = o;
     div.addEventListener('click',()=>checkAnswer(div, correct));
     optBox.appendChild(div);
   });
 }
 
 function checkAnswer(div, correct){
-  fx(div.textContent.trim().toLowerCase() === correct);
-  const chosen = div.textContent.trim().toLowerCase();
+  fx(div.dataset.value === correct);
+  const chosen = div.dataset.value;
   const all = optBox.querySelectorAll('.option');
   all.forEach(o=>o.style.pointerEvents='none');
   if(chosen===correct){
@@ -103,7 +105,7 @@ function checkAnswer(div, correct){
   } else {
     div.classList.add('wrong');
     all.forEach(o=>{
-      if(o.textContent.trim().toLowerCase()===correct) o.classList.add('correct');
+      if(o.dataset.value===correct) o.classList.add('correct');
     });
   }
   setTimeout(()=>nextQuestion(),900);
