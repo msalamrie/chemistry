@@ -4,49 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>🔬 Tebak Kategori - Game Kimia</title>
-<style>
-/* === CSS === */
-:root{
-  --bg:#0d1117; --panel:#161b22; --text:#e6edf3; --muted:#9aa6b2;
-  --border:#30363d; --accent:#58a6ff; --radius:14px; --shadow:0 6px 20px rgba(0,0,0,.25);
-}
-body{
-  font-family:system-ui,sans-serif; background:var(--bg); color:var(--text);
-  margin:0; display:flex; flex-direction:column; min-height:100vh;
-}
-header{
-  background:var(--panel); border-bottom:1px solid var(--border);
-  text-align:center; padding:16px;
-}
-header h1{margin:0}
-main{
-  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px;
-}
-.game-box{
-  background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
-  box-shadow:var(--shadow); padding:30px; max-width:600px; width:100%; text-align:center;
-}
-.question{font-size:22px;margin-bottom:20px;}
-.option{
-  display:block; background:#0e1620; border:1px solid var(--border); border-radius:var(--radius);
-  padding:10px; margin:6px 0; cursor:pointer; transition:background .1s;
-}
-.option:hover{background:var(--accent);color:#fff;}
-.option.correct{background:#22c55e;color:#fff;border-color:#22c55e;}
-.option.wrong{background:#ef4444;color:#fff;border-color:#ef4444;}
-.score-box{color:var(--muted);font-size:14px;margin-top:10px;}
-button{
-  background:var(--accent); color:#fff; border:none; border-radius:var(--radius);
-  padding:10px 20px; font-weight:bold; cursor:pointer; margin-top:10px;
-}
-button:hover{transform:scale(1.05);}
-footer{text-align:center;padding:14px;color:var(--muted);border-top:1px solid var(--border);}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<header>
+<body class="play">
+<script>if(localStorage.getItem('theme')==='light')document.body.classList.add('light')</script>
+<header class="site-header">
   <h1>🔬 Tebak Kategori</h1>
-  <a href="games.html" style="color:#fff;text-decoration:none;background:var(--accent);padding:8px 12px;border-radius:var(--radius);">← Kembali</a>
+  <a href="games.html" class="btn-game">← Kembali</a>
 </header>
 
 <main>
@@ -58,8 +22,9 @@ footer{text-align:center;padding:14px;color:var(--muted);border-top:1px solid va
   </div>
 </main>
 
-<footer>© 2025 Game Kimia Interaktif | Tebak Kategori</footer>
+<footer class="site-footer">© 2025 Game Kimia Interaktif | Tebak Kategori</footer>
 
+<script src="fx.js"></script>
 <script>
 /* === JS === */
 const DATA_URL = './elements.json';
@@ -127,6 +92,7 @@ function nextQuestion(){
 }
 
 function checkAnswer(div, correct){
+  fx(div.textContent.trim().toLowerCase() === correct);
   const chosen = div.textContent.trim().toLowerCase();
   const all = optBox.querySelectorAll('.option');
   all.forEach(o=>o.style.pointerEvents='none');
