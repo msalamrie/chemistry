@@ -214,7 +214,7 @@ dialog{ border: none; padding: 0; background: transparent }
 .cell[data-color]{
   border-color: color-mix(in oklab, currentColor 20%, transparent);
   box-shadow: inset 0 0 0 2px color-mix(in oklab, currentColor 10%, transparent);
-}￼Enter
+}
 
 /* ===== Tema game ===== */
 :root{--bg:#1b1147;--panel:#2b1d6b;--text:#fff;--muted:#c3b8f5;--border:#4b38a8;--accent:#ffc928;--cell-bg:#2b1d6b;--cell-hover:#382785;--radius:18px;--shadow:0 6px 0 #120a33}
@@ -279,3 +279,46 @@ dialog::backdrop{background:#0b0524cc}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 @media(max-width:480px){.panel,.quiz-box,.game-box{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.game-area{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;min-width:0}
+.play main>.game-area{align-self:stretch}
+.pt{justify-content:safe center}
+
+/* ===== Responsif di semua ukuran ===== */
+main,.site-header>*,.panel,.quiz-box,.game-box{min-width:0}
+.site-header h1{font-size:clamp(18px,4vw,28px)}
+.question{font-size:clamp(17px,4.5vw,22px);overflow-wrap:anywhere}
+.game-menu{width:100%;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+
+/* Tabel unsur: selalu pas dengan lebar layar */
+.periodic-grid{container-type:inline-size;width:100%;max-width:1600px;margin:auto;overflow:visible;grid-template-columns:repeat(18,minmax(0,1fr));grid-auto-rows:auto;gap:clamp(2px,.5vw,8px)}
+.periodic-grid .cell{min-width:0;aspect-ratio:4/5;padding:2px;border-radius:clamp(4px,1vw,12px)}
+.periodic-grid .symbol{font-size:clamp(12px,1.6cqw,26px)}
+.periodic-grid .number,.periodic-grid .name{font-size:clamp(8px,.8cqw,13px)}
+@container (max-width:1000px){.periodic-grid .name{display:none}}
+/* Layar sempit: kartu mengalir berurutan */
+@media(max-width:760px){
+  .periodic-grid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+  .periodic-grid .cell{grid-column:auto!important;grid-row:auto!important}
+  .periodic-grid .symbol{font-size:22px}
+  .periodic-grid .number{font-size:11px}
+}
+
+/* Game susun tabel: 18 kolom mengecil mengikuti layar */
+.pt{container-type:inline-size;width:100%;max-width:900px;grid-template-columns:repeat(18,minmax(0,1fr));grid-auto-rows:auto;grid-template-rows:none;gap:clamp(1px,.4vw,4px);padding:clamp(3px,1vw,10px);overflow:visible}
+.pt .cell{width:auto;height:auto;min-width:0;aspect-ratio:1;padding:0;border-width:1px;border-radius:clamp(2px,.8vw,8px);font-size:clamp(8px,2.2cqw,15px)}
+
+@media(max-width:480px){
+  #options{grid-template-columns:1fr}
+  .dl{grid-template-columns:1fr;gap:2px}
+  .dl dd{margin-bottom:10px}
+}
+/* HP posisi mendatar */
+@media(max-height:500px){
+  .site-header{position:static;padding:8px 16px}
+  .play main{justify-content:flex-start}
+}
+/* HP: legenda satu baris, bisa digeser */
+@media(max-width:760px){
+  .legend{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+  .legend .chip{flex:none;white-space:nowrap}
+}
