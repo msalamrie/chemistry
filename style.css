@@ -295,12 +295,15 @@ main,.site-header>*,.panel,.quiz-box,.game-box{min-width:0}
 .periodic-grid .symbol{font-size:clamp(12px,1.6cqw,26px)}
 .periodic-grid .number,.periodic-grid .name{font-size:clamp(8px,.8cqw,13px)}
 @container (max-width:1000px){.periodic-grid .name{display:none}}
-/* Layar sempit: kartu mengalir berurutan */
+/* Layar sempit: bentuk tabel tetap, hanya mengecil */
+@container (max-width:700px){
+  .periodic-grid .cell{display:grid;place-items:center;padding:0;border-width:1px;box-shadow:none;border-radius:3px}
+  .periodic-grid .number,.periodic-grid .name{display:none}
+  .periodic-grid .symbol{font-size:2.7cqw;letter-spacing:0}
+}
 @media(max-width:760px){
-  .periodic-grid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
-  .periodic-grid .cell{grid-column:auto!important;grid-row:auto!important}
-  .periodic-grid .symbol{font-size:22px}
-  .periodic-grid .number{font-size:11px}
+  main{padding-left:6px;padding-right:6px}
+  .periodic-grid{gap:2px;padding-left:0;padding-right:0}
 }
 
 /* Game susun tabel: 18 kolom mengecil mengikuti layar */
