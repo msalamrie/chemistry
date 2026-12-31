@@ -121,7 +121,7 @@ function openDetail(el){
     ['Titik Didih', formatTemp(el.boil)],
     ['Konfigurasi e⁻', el.electron_configuration || '—'],
     ['Elektronegativitas (Pauling)', formatMaybe(el.electronegativity_pauling)],
-    ['Nomor CAS', el.cpk_hex || '—']
+    ['Blok', el.block || '—']
   ];
   elBody.innerHTML = `
     <p class="summary">${el.summary || '—'}</p>
@@ -176,7 +176,7 @@ async function init(){
       symbol:e.symbol,
       atomic_mass:e.atomic_mass,
       category:e.category,
-      group:e.group_block,
+      group:e.group,
       period:e.period,
       phase:e.phase,
       electron_configuration:e.electron_configuration,
@@ -186,7 +186,7 @@ async function init(){
       xpos:e.xpos,
       ypos:e.ypos,
       summary:e.summary,
-      cpk_hex:e.cpk_hex
+      block:e.block
     }));
     const uniqueCats = [...new Set(ELEMENTS.map(e=>normCategory(e.category)))];
     uniqueCats.forEach(c=>CATEGORY_COLORS[c]=colorFor(c));
