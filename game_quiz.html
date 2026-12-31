@@ -28,6 +28,7 @@
 
 <footer class="site-footer">© 2025 Game Kimia Interaktif | Quiz Cepat</footer>
 
+<script src="i18n.js"></script>
 <script src="fx.js"></script>
 <script>
 /* === JS === */
@@ -48,7 +49,7 @@ const startBtn = document.getElementById('startBtn');
 async function loadData(){
   const res = await fetch(DATA_URL);
   const json = await res.json();
-  ELEMENTS = json.elements.filter(e=>e.name && e.symbol);
+  ELEMENTS = localize(json.elements.filter(e=>e.name && e.symbol));
 }
 function randomElement(){ return ELEMENTS[Math.floor(Math.random()*ELEMENTS.length)]; }
 
@@ -71,10 +72,10 @@ function startGame(){
 
 function endGame(){
   clearInterval(timer);
-  qEl.textContent = `⏰ Waktu habis! Skor akhir kamu: ${score}`;
+  qEl.textContent = T(`⏰ Waktu habis! Skor akhir kamu: ${score}`, `⏰ Time's up! Your final score: ${score}`);
   optBox.innerHTML = '';
   confetti(score * 5);
-  startBtn.textContent = 'Main Lagi';
+  startBtn.textContent = T('Main Lagi','Play Again');
   startBtn.style.display='block';
   started = false;
 }
@@ -88,10 +89,10 @@ function nextQuestion(){
   let questionText='';
   let correctAns='';
   if(type==='symbol'){
-    questionText = `Simbol unsur apa yang memiliki nama “${current.name}”?`;
+    questionText = T(`Apa simbol unsur “${current.name}”?`, `What is the symbol of “${current.name}”?`);
     correctAns = current.symbol;
   } else {
-    questionText = `Nomor atom berapa milik unsur “${current.name}”?`;
+    questionText = T(`Berapa nomor atom unsur “${current.name}”?`, `What is the atomic number of “${current.name}”?`);
     correctAns = String(current.number);
   }
   qEl.textContent = questionText;
