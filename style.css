@@ -322,3 +322,5 @@ main,.site-header>*,.panel,.quiz-box,.game-box{min-width:0}
   .legend{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
   .legend .chip{flex:none;white-space:nowrap}
 }
+#lang{position:fixed;left:12px;bottom:12px;z-index:60;padding:8px 12px}
+body{padding-bottom:56px}
