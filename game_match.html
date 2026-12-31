@@ -26,6 +26,7 @@
 
 <footer class="site-footer">© 2025 Game Kimia Interaktif | Cocokkan Unsur</footer>
 
+<script src="i18n.js"></script>
 <script src="fx.js"></script>
 <script>
 /* === JS === */
@@ -43,13 +44,13 @@ const wrongEl = document.getElementById('wrong');
 async function loadData(){
   const res = await fetch(DATA_URL);
   const json = await res.json();
-  ELEMENTS = json.elements.filter(e => e.name && e.symbol);
+  ELEMENTS = localize(json.elements.filter(e => e.name && e.symbol));
   startGame();
 }
 
 function startGame(){
   board.innerHTML = '';
-  startBtn.textContent = 'Mulai Ulang';
+  startBtn.textContent = T('Mulai Ulang','Restart');
   selected = [];
   score = 0; wrong = 0;
   scoreEl.textContent = 0;
@@ -107,7 +108,7 @@ function checkPair(){
   if(document.querySelectorAll('.card.correct').length === pairs.length){
     setTimeout(()=>{
       confetti(90);
-      startBtn.textContent = 'Selesai! 🎉 Main lagi';
+      startBtn.textContent = T('Selesai! 🎉 Main lagi','Done! 🎉 Play again');
     }, 500);
   }
 }
