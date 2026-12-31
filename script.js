@@ -56,7 +56,7 @@ function renderLegend(){
     dot.style.background = colorFor(c);
 
     const label = document.createElement('span');
-    label.textContent = c[0].toUpperCase() + c.slice(1);
+    label.textContent = C(c)[0].toUpperCase() + C(c).slice(1);
 
     chip.append(dot, label);
     chip.addEventListener('click', () => toggleCategoryFilter(c));
@@ -110,21 +110,21 @@ function renderGrid(items){
 function openDetail(el){
   elTitle.textContent = `${el.symbol} — ${el.name}`;
   const rows = [
-    ['Nomor Atom', el.number],
-    ['Massa Atom', formatMass(el.atomic_mass)],
-    ['Golongan', el.group || el.group_block || '—'],
-    ['Periode', el.period || '—'],
-    ['Kategori', (el.category||'—')],
-    ['Kondisi Fisik', el.phase || '—'],
-    ['Densitas', formatMaybe(el.density, 'g/cm³')],
-    ['Titik Lebur', formatTemp(el.melt)],
-    ['Titik Didih', formatTemp(el.boil)],
-    ['Konfigurasi e⁻', el.electron_configuration || '—'],
-    ['Elektronegativitas (Pauling)', formatMaybe(el.electronegativity_pauling)],
-    ['Blok', el.block || '—']
+    [T('Nomor Atom','Atomic Number'), el.number],
+    [T('Massa Atom','Atomic Mass'), formatMass(el.atomic_mass)],
+    [T('Golongan','Group'), el.group || el.group_block || '—'],
+    [T('Periode','Period'), el.period || '—'],
+    [T('Kategori','Category'), C(el.category)||'—'],
+    [T('Kondisi Fisik','Phase'), T({Gas:'Gas',Solid:'Padat',Liquid:'Cair'}[el.phase], el.phase) || '—'],
+    [T('Densitas','Density'), formatMaybe(el.density, 'g/cm³')],
+    [T('Titik Lebur','Melting Point'), formatTemp(el.melt)],
+    [T('Titik Didih','Boiling Point'), formatTemp(el.boil)],
+    [T('Konfigurasi e⁻','Electron Configuration'), el.electron_configuration || '—'],
+    [T('Elektronegativitas (Pauling)','Electronegativity (Pauling)'), formatMaybe(el.electronegativity_pauling)],
+    [T('Blok','Block'), el.block || '—']
   ];
   elBody.innerHTML = `
-    <p class="summary">${el.summary || '—'}</p>
+    <p class="summary">${T(`${el.name} (${el.symbol}) adalah unsur dengan nomor atom ${el.number}, termasuk kategori ${C(el.category)}.`, el.summary || '—')}</p>
     <dl class="dl">
       ${rows.map(([k,v]) => `<dt>${k}</dt><dd>${v ?? '—'}</dd>`).join('')}
     </dl>
@@ -148,7 +148,9 @@ function applySearch(){
       String(el.number).includes(q) ||
       (el.symbol||'').toLowerCase().includes(q) ||
       (el.name||'').toLowerCase().includes(q) ||
-      normCategory(el.category).includes(q)
+      normCategory(el.category).includes(q) ||
+      C(el.category).includes(q) ||
+      el.en.toLowerCase().includes(q)
     );
   }
   renderGrid(filtered);
@@ -170,9 +172,10 @@ async function init(){
   try{
     const res = await fetch(DATA_URL,{cache:'force-cache'});
     const json = await res.json();
-    ELEMENTS = (json.elements||[]).map(e=>({
+    ELEMENTS = localize(json.elements||[]).map(e=>({
       number:e.number,
       name:e.name,
+      en:e.en,
       symbol:e.symbol,
       atomic_mass:e.atomic_mass,
       category:e.category,
@@ -194,7 +197,7 @@ async function init(){
     renderGrid(ELEMENTS);
   }catch(err){
     grid.innerHTML = `<div style="grid-column:1/-1;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--panel);">
-      <strong>Gagal memuat data unsur.</strong><br>${err.message}</div>`;
+      <strong>${T('Gagal memuat data unsur.','Failed to load element data.')}</strong><br>${err.message}</div>`;
   }
 }
 
